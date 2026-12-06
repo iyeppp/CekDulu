@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { sanitize, extractDomains, scoreMessage, SAFE_STEPS } from "../lib/analyze";
+import { LANGKAH_AMAN } from "../data/langkah-aman";
+import { analisisPesan } from "../lib/analisis";
 
 const LEVEL = {
   rendah: { label: "Risiko rendah", chip: "bg-sb-green text-white", ring: "#00754a" },
@@ -50,27 +51,22 @@ function methodCards(d) {
   ];
 }
 
-async function checkDomain(domain) {
-  try {
-    const res = await fetch("/api/check-domain", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ domain }),
-    });
-    return res.ok ? await res.json() : null;
-  } catch {
-    return null;
-  }
-}
+function gabungReputasi(daftar) {
+  const diperiksa = (daftar ?? []).filter((entri) => entri.reputasi);
+  if (!diperiksa.length) return null;
 
-function mergeDomains(list) {
-  const ok = list.filter(Boolean);
-  if (!ok.length) return null;
-  const ages = ok.map((d) => d.domainAgeDays).filter((n) => typeof n === "number");
+  const umur = diperiksa
+    .map((entri) => (entri.reputasi.umur.status === "ok" ? entri.reputasi.umur.hari : null))
+    .filter((hari) => typeof hari === "number");
+  const berbahaya = diperiksa.some(
+    (entri) => entri.reputasi.safeBrowsing.status === "ok" && entri.reputasi.safeBrowsing.terdaftar,
+  );
+  const adaSafeBrowsing = diperiksa.some((entri) => entri.reputasi.safeBrowsing.status === "ok");
+
   return {
-    inLocalDb: ok.some((d) => d.inLocalDb),
-    safeBrowsing: ok.some((d) => d.safeBrowsing === "UNSAFE") ? "UNSAFE" : ok[0].safeBrowsing,
-    domainAgeDays: ages.length ? Math.min(...ages) : null,
+    inLocalDb: diperiksa.some((entri) => entri.reputasi.inLocalDb),
+    safeBrowsing: berbahaya ? "UNSAFE" : adaSafeBrowsing ? "SAFE" : null,
+    domainAgeDays: umur.length ? Math.min(...umur) : null,
   };
 }
 
@@ -118,17 +114,23 @@ export default function Home() {
     setResult(null);
     setStage(0);
     setLoading(true);
-    const clean = sanitize(input);
-    const domains = extractDomains(clean);
-    const lookup = Promise.all(domains.map(checkDomain)).then(mergeDomains);
+    const analysisPromise = analisisPesan(input);
     await sleep(700);
     setStage(1);
     await sleep(700);
     setStage(2);
-    const [merged] = await Promise.all([lookup, sleep(700)]);
+    const [analysis] = await Promise.all([analysisPromise, sleep(700)]);
     setStage(3);
     await sleep(600);
-    setResult({ ...scoreMessage(clean, merged), id: Date.now(), domain: merged, domains, serverOk: domains.length === 0 || !!merged });
+    setResult({
+      id: Date.now(),
+      score: analysis.skor,
+      level: analysis.label,
+      reasons: [...new Set(analysis.temuan.map((temuan) => temuan.alasan))],
+      domains: [...new Set(analysis.hasilDomain.map((entri) => entri.domain))],
+      domain: gabungReputasi(analysis.hasilDomain),
+      serverOk: analysis.belumTerverifikasi.length === 0,
+    });
     setLoading(false);
   }
 
@@ -245,7 +247,7 @@ export default function Home() {
                 <div className="rounded-2xl bg-sb-cream p-5">
                   <h3 className="mb-3 font-bold text-sb-dark">Langkah aman</h3>
                   <ol className="list-decimal space-y-2 pl-5 text-sm">
-                    {SAFE_STEPS[result.level].map((s) => <li key={s}>{s}</li>)}
+                    {LANGKAH_AMAN[result.level].map((s) => <li key={s}>{s}</li>)}
                   </ol>
                 </div>
               </div>

@@ -20,6 +20,47 @@ You can start editing the page by modifying `app/page.js`. The page auto-updates
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Backend pemeriksaan link
+
+Pemrosesan mengikuti struktur pada `context/readme_cekdulu.md`:
+
+- `src/data/daftar.js` berisi TLD berisiko, shortener, brand, dan whitelist.
+- `src/data/langkah-aman.js` berisi langkah aman per tingkat risiko untuk tampilan.
+- `src/lib/sanitize.js` membersihkan URL dan menyamarkan nomor, rekening, serta email di browser.
+- `src/lib/rules/link.js` memeriksa HTTPS, IP/userinfo, punycode, subdomain, URL shortener, TLD berisiko, dan typosquatting.
+- `src/lib/rules/pesan.js` memeriksa pola pesan dan aturan pengurang false positive.
+- `src/lib/skor.js` memetakan skor ke label rendah, sedang, dan tinggi.
+- `src/lib/analisis.js` menggabungkan temuan lokal dengan reputasi domain.
+- `src/app/api/reputasi/route.js` memanggil RDAP dan Google Safe Browsing v4 secara paralel, dengan cache memori 6 jam (1 menit bila semua sumber gagal), timeout 3 detik per sumber, validasi domain, batas body 1 KB, dan pembatas laju.
+- Halaman utama memakai `analisisPesan()`: sanitasi teks, aturan link/pesan, lalu reputasi domain, tanpa mengirim isi pesan ke server.
+
+Buat `.env.local` untuk mengaktifkan Safe Browsing:
+
+```env
+SAFE_BROWSING_KEY=isi_api_key_google_safe_browsing
+```
+
+Tanpa key tersebut, hasil Safe Browsing dikembalikan sebagai `tidak_dapat_diverifikasi`; aplikasi tidak menganggap domain aman. Untuk pengujian lokal daftar domain yang diblokir dapat diatur melalui `PHISHING_DOMAINS` (pisahkan dengan koma).
+
+Contoh request:
+
+```bash
+curl -X POST http://localhost:3000/api/reputasi \
+  -H "Content-Type: application/json" \
+  -d '{"domain":"example.com"}'
+```
+
+Endpoint hanya menerima nama domain, bukan URL lengkap, path, port, atau kredensial. Endpoint dibatasi 20 permintaan per menit per alamat IP dan menolak body di atas 1 KB; respons `429` menyertakan header `Retry-After`.
+
+## Pengujian dan diagnostik
+
+```bash
+npm test
+node --env-file=.env.local scripts/verify-safebrowsing.mjs
+```
+
+`npm test` menjalankan unit test untuk sanitasi, aturan link/pesan, dan pemetaan skor.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
