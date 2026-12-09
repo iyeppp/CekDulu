@@ -146,6 +146,7 @@ export default function Home() {
             <a href="#cek" className="hover:text-sb-green">Cek</a>
             <a href="#cara-kerja" className="hover:text-sb-green">Cara kerja</a>
             <a href="#privasi" className="hover:text-sb-green">Privasi</a>
+            <a href="/edukasi" className="hover:text-sb-green">Edukasi</a>
           </nav>
           <a href="#cek" className="rounded-full border border-sb-green px-4 py-1.5 text-sm font-semibold text-sb-green transition hover:bg-sb-green hover:text-white">
             Cek sekarang
