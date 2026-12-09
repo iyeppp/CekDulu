@@ -1,5 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
+import Kuis from "./Kuis";
+import Faq from "./Faq";
 
 export const metadata = {
   title: "Edukasi - CekDulu",
@@ -56,6 +58,12 @@ const CONTOH = [
   { src: "/edukasi/contoh-8.jpeg", judul: "Contoh pesan 8", ket: "" },
 ];
 
+const NAVIGASI = [
+  ["#contoh", "Lihat contoh link dan pesan phishing"],
+  ["#kuis", "Kuis"],
+  ["#faq", "Pertanyaan yang sering diajukan"],
+];
+
 export default function EdukasiPage() {
   return (
     <>
@@ -82,14 +90,36 @@ export default function EdukasiPage() {
 
       <main>
         <section className="bg-sb-dark px-5 py-16 text-white md:py-20">
-          <div className="mx-auto max-w-6xl">
-            <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-sb-gold">Edukasi</p>
-            <h1 className="text-4xl font-bold leading-tight tracking-tight md:text-5xl">
-              Kenali tanda-tanda phishing.
-            </h1>
-            <p className="mt-5 max-w-xl text-lg text-white/80">
-              Ciri-ciri umum link phishing dan pesan penipuan online. Ingat poin-poin ini supaya kamu tidak mudah tertipu.
-            </p>
+          <div className="mx-auto grid max-w-6xl items-center gap-10 md:grid-cols-2">
+            <div>
+              <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-sb-gold">Edukasi</p>
+              <h1 className="text-4xl font-bold leading-tight tracking-tight md:text-5xl">
+                Kenali tanda-tanda phishing.
+              </h1>
+              <p className="mt-5 max-w-xl text-lg text-white/80">
+                Ciri-ciri umum link phishing dan pesan penipuan online. Ingat poin-poin ini supaya kamu tidak mudah tertipu.
+              </p>
+            </div>
+
+            <nav aria-label="Navigasi halaman edukasi" className="rounded-3xl bg-white p-4 text-sb-dark shadow-2xl">
+              <p className="px-3 pb-2 pt-1 text-sm font-semibold text-black/55">Langsung ke bagian</p>
+              <ul className="space-y-1">
+                {NAVIGASI.map(([href, label], i) => (
+                  <li key={href}>
+                    <a
+                      href={href}
+                      className="group flex items-center gap-4 rounded-2xl p-3 transition hover:bg-sb-cream"
+                    >
+                      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-sb-green font-bold text-white">
+                        {i + 1}
+                      </span>
+                      <span className="flex-1 font-semibold">{label}</span>
+                      <span className="text-sb-green transition-transform group-hover:translate-x-1">→</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
           </div>
         </section>
 
@@ -109,7 +139,7 @@ export default function EdukasiPage() {
               ))}
             </ol>
 
-            <div className="mt-14">
+            <div id="contoh" className="mt-14 scroll-mt-24">
               <h2 className="text-2xl font-bold tracking-tight text-sb-dark">Contoh pesan phishing</h2>
               <p className="mt-2 text-sm text-black/65">
                 Beberapa contoh pesan penipuan yang sering beredar. Perhatikan ciri-ciri yang sudah dibahas di atas.
@@ -134,6 +164,9 @@ export default function EdukasiPage() {
                 ))}
               </div>
             </div>
+
+            <Kuis />
+            <Faq />
 
             <p className="mt-10 text-center text-sm text-black/65">
               Masih ragu dengan link/pesan yang kamu terima?{" "}
