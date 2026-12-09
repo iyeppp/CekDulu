@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 
 export const metadata = {
@@ -42,6 +43,17 @@ const TIPS = [
     "Cek dulu sebelum klik",
     "Kalau ragu, tempel link atau pesannya di halaman utama CekDulu untuk melihat seberapa mencurigakan. Lebih baik cek sebentar daripada menyesal.",
   ],
+];
+
+const CONTOH = [
+  { src: "/edukasi/contoh-1.jpeg", judul: "Contoh pesan 1", ket: "" },
+  { src: "/edukasi/contoh-2.jpeg", judul: "Contoh pesan 2", ket: "" },
+  { src: "/edukasi/contoh-3.jpeg", judul: "Contoh pesan 3", ket: "" },
+  { src: "/edukasi/contoh-4.jpeg", judul: "Contoh pesan 4", ket: "" },
+  { src: "/edukasi/contoh-5.jpeg", judul: "Contoh pesan 5", ket: "" },
+  { src: "/edukasi/contoh-6.jpeg", judul: "Contoh pesan 6", ket: "" },
+  { src: "/edukasi/contoh-7.jpeg", judul: "Contoh pesan 7", ket: "" },
+  { src: "/edukasi/contoh-8.jpeg", judul: "Contoh pesan 8", ket: "" },
 ];
 
 export default function EdukasiPage() {
@@ -97,7 +109,33 @@ export default function EdukasiPage() {
               ))}
             </ol>
 
-            <p className="mt-8 text-center text-sm text-black/65">
+            <div className="mt-14">
+              <h2 className="text-2xl font-bold tracking-tight text-sb-dark">Contoh pesan phishing</h2>
+              <p className="mt-2 text-sm text-black/65">
+                Beberapa contoh pesan penipuan yang sering beredar. Perhatikan ciri-ciri yang sudah dibahas di atas.
+              </p>
+              <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {CONTOH.map((c) => (
+                  <figure key={c.src} className="overflow-hidden rounded-3xl bg-white shadow-sm">
+                    <div className="relative aspect-[3/4] w-full bg-sb-cream">
+                      <Image
+                        src={c.src}
+                        alt={c.judul}
+                        fill
+                        sizes="(min-width: 1024px) 300px, (min-width: 640px) 45vw, 100vw"
+                        className="object-contain"
+                      />
+                    </div>
+                    <figcaption className="p-4">
+                      <h3 className="font-bold text-sb-dark">{c.judul}</h3>
+                      {c.ket && <p className="mt-1 text-sm text-black/65">{c.ket}</p>}
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
+            </div>
+
+            <p className="mt-10 text-center text-sm text-black/65">
               Masih ragu dengan link/pesan yang kamu terima?{" "}
               <Link href="/#cek" className="font-semibold text-sb-green hover:underline">
                 Cek sekarang!
